@@ -4,7 +4,7 @@ import br.com.deborah.AtelieDebs.dto.CategoriaDTO;
 import br.com.deborah.AtelieDebs.mapper.CustomModelMapper;
 import br.com.deborah.AtelieDebs.model.Categoria;
 import br.com.deborah.AtelieDebs.repository.CategoriaRepository;
-import br.com.deborah.AtelieDebs.service.exceptions.CategoryHasProductsException;
+import br.com.deborah.AtelieDebs.exceptions.CategoryHasProductsException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

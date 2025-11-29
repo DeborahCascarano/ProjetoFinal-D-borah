@@ -2,7 +2,7 @@ package br.com.deborah.AtelieDebs.controller;
 
 import br.com.deborah.AtelieDebs.dto.CategoriaDTO;
 import br.com.deborah.AtelieDebs.service.CategoriaService;
-import br.com.deborah.AtelieDebs.service.exceptions.CategoryHasProductsException;
+import br.com.deborah.AtelieDebs.exceptions.CategoryHasProductsException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
