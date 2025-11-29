@@ -1,0 +1,33 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #F5E9DC;
+    color: #080808;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh; !important;
+}
+
+header {
+    background-color: #8bbd84;
+    color: #080808;
+    text-align: center;
+    padding: 1rem;
+}
+
+.container {
+    width: 80%;
+    margin: 20px auto;
+}
+
+button {
+    background-color: #609459;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #96db8c;
+}

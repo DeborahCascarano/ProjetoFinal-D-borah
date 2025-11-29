@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Ateliê da Débs</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+    <style>
+        /* Estilo para garantir que o layout ocupe a altura total */
+        .full-height {
+            min-height: 100vh;
+        }
+        /* Estilo para a imagem de fundo da coluna */
+        .image-column {
+            background-image: url('https://images.unsplash.com/photo-1555212697-194d092e3b8f?q=80&w=1374&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid full-height">
+    <div class="row full-height">
+        <!-- Coluna da Imagem (visível em telas médias e maiores) -->
+        <div class="col-md-7 d-none d-md-block image-column">
+        </div>
+
+        <!-- Coluna do Formulário -->
+        <div class="col-md-5 d-flex align-items-center justify-content-center bg-light">
+            <div class="w-100 p-4" style="max-width: 450px;">
+                <div class="text-center mb-4">
+                    <h1 class="mb-2">Ateliê da Débs</h1>
+                    <h3 class="fw-light">Acesse sua conta</h3>
+                </div>
+
+                <!-- Alerta de erro -->
+                <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                    Usuário ou senha inválidos.
+                </div>
+                <!-- Alerta de logout -->
+                <div th:if="${param.logout}" class="alert alert-success" role="alert">
+                    Você saiu com sucesso.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="form-floating mb-3">
+                        <input class="form-control" id="username" type="text" name="username" placeholder="seu-usuario" required autofocus>
+                        <label for="username">Usuário</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input class="form-control" id="password" type="password" name="password" placeholder="sua-senha" required>
+                        <label for="password">Senha</label>
+                    </div>
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">Entrar</button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <div class="small">
+                        <a th:href="@{/usuarios/novo}">Ainda não tem conta? Cadastre-se!</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

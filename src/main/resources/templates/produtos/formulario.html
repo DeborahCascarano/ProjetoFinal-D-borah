@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${produtoDTO.id == null ? 'Novo Produto' : 'Editar Produto'}"></title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+</head>
+
+<body class="bg-light">
+
+<header>
+    <!-- Barra de Navegação -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/home}">Ateliê da Débs</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/produtos}">Produtos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/categorias}">Categorias</a>
+                    </li>
+                </ul>
+                <!-- Formulário de Logout -->
+                <form th:action="@{/logout}" method="post" class="d-flex">
+                    <button type="submit" class="btn btn-outline-danger">Sair</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container mt-4">
+    <!-- Conteúdo específico da página -->
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h2 class="mb-0" th:text="${produtoDTO.id == null ? 'Adicionar Novo Produto' : 'Editar Produto'}"></h2>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/produtos/salvar}" th:object="${produtoDTO}" method="post" id="produto-form">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="mb-3">
+                            <label for="nome" class="form-label">Nome:</label>
+                            <input type="text" id="nome" class="form-control" th:field="*{nome}"
+                                   th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="descricao" class="form-label">Descrição:</label>
+                            <input type="text" id="descricao" class="form-control" th:field="*{descricao}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="preco-mask" class="form-label">Preço:</label>
+                            <input type="hidden" id="preco" th:field="*{preco}">
+                            <input type="text" id="preco-mask" class="form-control"
+                                   th:classappend="${#fields.hasErrors('preco')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoria" class="form-label">Categoria:</label>
+                            <select id="categoria" class="form-select" th:field="*{categoriaId}"
+                                    th:classappend="${#fields.hasErrors('categoriaId')} ? 'is-invalid' : ''">
+                                <option value="" disabled selected>-- Selecione uma categoria --</option>
+                                <option th:each="cat : ${categorias}"
+                                        th:value="${cat.id}"
+                                        th:text="${cat.nome}"
+                                        th:selected="${cat.id == produtoDTO.categoriaId}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('categoriaId')}" th:errors="*{categoriaId}"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <a th:href="@{/produtos}" class="btn btn-secondary me-2">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">Salvar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="container text-center mt-5 mb-3">
+    <p class="text-muted">&copy; [[${#dates.year(#dates.createNow())}]] - Ateliê da Débs. Todos os direitos reservados.</p>
+</footer>
+
+<script src="https://unpkg.com/imask"></script>
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        const precoMaskElement = document.getElementById('preco-mask');
+        const precoHiddenElement = document.getElementById('preco');
+        const form = document.getElementById('produto-form');
+
+        if (precoMaskElement) {
+            const currencyMask = IMask(precoMaskElement, {
+                mask: 'R$ num',
+                blocks: {
+                    num: {
+                        mask: Number,
+                        scale: 2,
+                        thousandsSeparator: '.',
+                        padFractionalZeros: true,
+                        normalizeZeros: true,
+                        radix: ',',
+                        mapToRadix: ['.'],
+                        lazy: false
+                    }
+                }
+            });
+
+            const initialValue = /*[[${produtoDTO.preco}]]*/ null;
+            if (initialValue) {
+                currencyMask.unmaskedValue = String(initialValue);
+            }
+
+            if (form) {
+                form.addEventListener('submit', function() {
+                    if (currencyMask.unmaskedValue) {
+                        precoHiddenElement.value = currencyMask.unmaskedValue;
+                    }
+                });
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

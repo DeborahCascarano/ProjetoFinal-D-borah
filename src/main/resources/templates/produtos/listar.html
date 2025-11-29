@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista de Produtos</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/static/css/styles.css}"> <!-- Adicionado -->
+</head>
+
+<body class="bg-light">
+
+<header>
+    <!-- Barra de Navegação -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/home}">Ateliê da Débs</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/produtos}">Produtos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/categorias}">Categorias</a>
+                    </li>
+                </ul>
+                <!-- Formulário de Logout -->
+                <form th:action="@{/logout}" method="post" class="d-flex">
+                    <button type="submit" class="btn btn-outline-danger">Sair</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Lista de Produtos</h2>
+        <div>
+            <a th:href="@{/produtos/novo}" class="btn btn-primary">+ Adicionar Produto</a>
+        </div>
+    </div>
+
+    <div class="card card-body mb-4">
+        <form th:action="@{/produtos}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="nome" class="form-label">Buscar por nome</label>
+                <input type="text" id="nome" name="nome" th:value="${pageData.nome}" class="form-control"
+                       placeholder="Nome do produto...">
+            </div>
+            <div class="col-md-5">
+                <label for="categoriaId" class="form-label">Filtrar por categoria</label>
+                <select id="categoriaId" name="categoriaId" class="form-select">
+                    <option value="">-- Todas as categorias --</option>
+                    <option th:each="cat : ${pageData.categorias}"
+                            th:value="${cat.id}"
+                            th:text="${cat.nome}"
+                            th:selected="${cat.id == pageData.categoriaId}"></option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+            </div>
+        </form>
+        <div class="row mt-2" th:if="${pageData.nome != null or pageData.categoriaId != null}">
+            <div class="col text-end">
+                <a th:href="@{/produtos}" class="btn btn-sm btn-outline-secondary">Limpar Filtros</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Descrição</th>
+                        <th>Preço</th>
+                        <th>Categoria</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${pageData.paginaDeProdutos.empty}">
+                        <td colspan="6" class="text-center">Nenhum produto encontrado com os filtros aplicados.</td>
+                    </tr>
+                    <tr th:each="produto : ${pageData.paginaDeProdutos.content}">
+                        <td th:text="${produto.id}"></td>
+                        <td th:text="${produto.nome}"></td>
+                        <td th:text="${produto.descricao}"></td>
+                        <td th:text="'R$ ' + ${#numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}"></td>
+                        <td th:text="${produto.nomeCategoria != null ? produto.nomeCategoria : 'Não definida'}"></td>
+                        <td class="text-center">
+                            <a th:href="@{'/produtos/editar/' + ${produto.id}}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a th:href="@{'/produtos/excluir/' + ${produto.id}}" class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Deseja realmente excluir este produto?')">Excluir</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <nav th:if="${pageData.paginaDeProdutos.totalPages > 1}" aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${pageData.paginaDeProdutos.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/produtos(page=${pageData.paginaDeProdutos.number - 1}, nome=${pageData.nome}, categoriaId=${pageData.categoriaId})}">&laquo;
+                    Anterior</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, pageData.paginaDeProdutos.totalPages - 1)}"
+                th:classappend="${i == pageData.paginaDeProdutos.number} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/produtos(page=${i}, nome=${pageData.nome}, categoriaId=${pageData.categoriaId})}"
+                   th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${pageData.paginaDeProdutos.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/produtos(page=${pageData.paginaDeProdutos.number + 1}, nome=${pageData.nome}, categoriaId=${pageData.categoriaId})}">Próxima
+                    &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer class="container text-center mt-5 mb-3">
+    <p class="text-muted">&copy; [[${#dates.year(#dates.createNow())}]] - Ateliê da Débs. Todos os direitos
+        reservados.</p>
+</footer>
+
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
+
+</body>
+</html>
